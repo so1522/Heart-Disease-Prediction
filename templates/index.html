@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardioScan AI — Heart Disease Risk Assessment</title>
+    <meta name="description" content="AI-powered heart disease risk assessment. Enter clinical metrics to receive an instant cardiovascular risk evaluation.">
+    <!-- Google Fonts: Clash Display + DM Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <!-- ─── Ambient Background Layers ─── -->
+    <div class="ambient-bg">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+        <div class="ambient-orb orb-3"></div>
+        <div class="grid-overlay"></div>
+    </div>
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- ─── Navbar ─── -->
+    <nav id="top-nav">
+        <div class="nav-inner">
+            <div class="nav-brand">
+                <div class="nav-logo">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 21C12 21 3 14.5 3 8.5C3 5.46 5.46 3 8.5 3C10.24 3 11.81 3.77 12.9 5.02C13.99 3.77 15.56 3 17.5 3C20.54 3 23 5.46 23 8.5C23 14.5 12 21 12 21Z" fill="currentColor" opacity="0.9"/>
+                        <polyline points="2,13 5,13 7,8 9,18 11,11 13,14 15,11 17,13 22,13" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="nav-brand-text">
+                    <span class="brand-name">CardioScan</span><span class="brand-tag">AI</span>
+                </div>
+            </div>
+            <div class="nav-right">
+                <div class="status-pill">
+                    <span class="status-dot"></span>
+                    <span>Model Active</span>
+                </div>
+                <div class="nav-divider"></div>
+                <div class="nav-version">v2.4 · Clinical</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ─── Page Wrapper ─── -->
+    <div class="page-wrapper">
+
+        <!-- ─── Hero ─── -->
+        <header class="hero reveal-up">
+            <div class="hero-eyebrow">
+                <i class="ph ph-shield-check"></i>
+                AI-Powered Clinical Assessment
+            </div>
+            <h1 class="hero-headline">
+                Heart Disease<br>
+                <span class="headline-accent">Risk Predictor</span>
+            </h1>
+            <p class="hero-desc">
+                Input 13 clinical parameters and receive an instant AI-powered cardiovascular risk evaluation based on proven diagnostic markers.
+            </p>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <span class="stat-num">13</span>
+                    <span class="stat-label">Parameters</span>
+                </div>
+                <div class="stat-sep"></div>
+                <div class="stat-item">
+                    <span class="stat-num">ML</span>
+                    <span class="stat-label">Powered</span>
+                </div>
+                <div class="stat-sep"></div>
+                <div class="stat-item">
+                    <span class="stat-num">&lt;1s</span>
+                    <span class="stat-label">Response</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ─── ECG Divider ─── -->
+        <div class="ecg-divider reveal-up delay-1">
+            <svg viewBox="0 0 900 48" preserveAspectRatio="none" class="ecg-svg">
+                <polyline class="ecg-trace" points="0,24 100,24 130,24 148,24 162,4 176,44 190,4 204,44 218,24 240,24 340,24 440,24 468,24 486,24 500,4 514,44 528,4 542,44 556,24 580,24 680,24 780,24 808,24 826,24 840,4 854,44 868,4 882,44 896,24 900,24"/>
+            </svg>
+        </div>
+
+        <!-- ─── Form Card ─── -->
+        <main class="form-shell reveal-up delay-2">
+
+            <!-- Progress Header -->
+            <div class="form-header">
+                <div class="form-header-left">
+                    <h2 class="form-title">Patient Data Entry</h2>
+                    <p class="form-subtitle">Complete all fields for accurate prediction</p>
+                </div>
+                <div class="completion-ring-wrap">
+                    <svg class="completion-ring" viewBox="0 0 44 44">
+                        <circle class="ring-track" cx="22" cy="22" r="18"/>
+                        <circle id="ring-fill" class="ring-fill" cx="22" cy="22" r="18"/>
+                    </svg>
+                    <span id="completion-pct" class="completion-num">0%</span>
+                </div>
+            </div>
+
+            <form id="prediction-form" novalidate autocomplete="off">
+
+                <!-- ── Section 1: Demographics ── -->
+                <section class="form-section">
+                    <div class="section-label">
+                        <div class="section-num">01</div>
+                        <span>Patient Demographics</span>
+                        <div class="section-line"></div>
+                    </div>
+                    <div class="fields-grid">
+
+                        <!-- Age -->
+                        <div class="field-group" id="group-age">
+                            <label class="field-label" for="age">Age <span class="unit-hint">years</span></label>
+                            <div class="field-wrap">
+                                <i class="ph ph-user field-icon"></i>
+                                <input type="number" id="age" name="age" class="field-input" placeholder="e.g. 54" required min="1" max="120">
+                                <span class="field-range">1 – 120</span>
+                            </div>
+                            <div class="field-error"><i class="ph ph-warning-circle"></i><span>Required</span></div>
+                        </div>
+
+                        <!-- Sex -->
+                        <div class="field-group select-group" id="group-sex">
+                            <label class="field-label">Biological Sex</label>
+                            <div class="field-wrap">
+                                <i class="ph ph-gender-intersex field-icon"></i>
+                                <div class="custom-select" data-name="sex" data-required="true">
+                                    <div class="select-trigger" tabindex="0">
+                                        <span class="select-value-text">Select…</span>
+                                        <i class="ph ph-caret-down select-caret"></i>
+                                    </div>
+                                    <ul class="select-options">
+                                        <li data-value="1">Male</li>
+                                        <li data-value="0">Female</li>
+                                    </ul>
+                                </div>
+                                <input type="hidden" id="sex" name="sex" required>
+                            </div>
+                            <div class="field-error"><i class="ph ph-warning-circle"></i><span>Required</span></div>
+                        </div>
+
+                        <!-- Chest Pain -->
+                        <div class="field-group select-group" id="group-cp">
+                            <label class="field-label">Chest Pain Type <i class="ph ph-info tip-icon" data-tip="Categorization of chest pain experienced"></i></label>
+                            <div class="field-wrap">
+                                <i class="ph ph-lightning field-icon"></i>
+                                <div class="custom-select" data-name="cp" data-required="true">
+                                    <div class="select-trigger" tabindex="0">
+                                        <span class="select-value-text">Select…</span>
+                                        <i class="ph ph-caret-down select-caret"></i>
+                                    </div>
+                                    <ul class="select-options">
+                                        <li data-value="0">Typical Angina</li>
+                                        <li data-value="1">Atypical Angina</li>
+                                        <li data-value="2">Non-anginal Pain</li>
+                                        <li data-value="3">Asymptomatic</li>
+                                    </ul>
+                                </div>
+                                <input type="hidden" id="cp" name="cp" required>
+                            </div>
+                            <div class="field-error"><i class="ph ph-warning-circle"></i><span>Required</span></div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- ── Section 2: Cardiac Metrics ── -->
+                <section class="form-section">
+                    <div class="section-label">
+                        <div class="section-num">02</div>
+                        <span>Cardiac Metrics</span>
+                        <div class="section-line"></div>
+                    </div>
+                    <div class="fields-grid">
+
+                        <!-- Blood Pressure -->
+                        <div class="field-group" id="group-trestbps">
+                            <label class="field-label" for="trestbps">Resting BP <span class="unit-hint">mm Hg</span></label>
+                            <div class="field-wrap">
+                                <i class="ph ph-activity field-icon"></i>
+                                <input type="number" id="trestbps" name="trestbps" class="field-input" placeholder="e.g. 130" required min="50" max="250">
+                                <span class="field-range">50 – 250</span>
+                            </div>
+                            <div class="field-error"><i class="ph ph-warning-circle"></i><span>Required</span></div>
+                        </div>
+
+                        <!-- Cholesterol -->
+                        <div class="field-group" id="group-chol">
+                            <label class="field-label" for="chol">Cholesterol <span class="unit-hint">mg/dl</span></label>
+                            <div class="field-wrap">
+                                <i class="ph ph-drop field-icon"></i>
+                                <input type="number" id="chol" name="chol" class="field-input" placeholder="e.g. 240" required min="100" max="600">
+                                <span class="field-range">100 – 600</span>
+                            </div>
+                            <div class="field-error"><i class="ph ph-warning-circle"></i><span>Required</span></div>
+                        </div>
+
+                        <!-- Fasting Blood Sugar -->
+                        <div class="field-group select-group" id="group-fbs">
+                            <label class="field-label">Fasting Blood Sugar <i class="ph ph-info tip-icon" data-tip="Whether fasting blood sugar > 120 mg/dl"></i></label>
+                            <div class="field-wrap">
+                                <i class="ph ph-test-tube field-icon"></i>
+                                <div class="custom-select" data-name="fbs" data-required="true">
+                                    <div class="select-trigger" tabindex="0">
+                                        <span class="select-value-text">Select…</span>
+                                        <i class="ph ph-caret-down select-caret"></i>
+                                    </div>
+                                    <ul class="select-options">
+                                        <li data-value="1">&gt; 120 mg/dl</li>
+                                        <li data-value="0">&le; 120 mg/dl</li>
+                                    </ul>
+                                </div>
+                                <input type="hidden" id="fbs" name="fbs" required>
+                            </div>
+                            <div class="field-error"><i class="ph ph-warning-circle"></i><span>Required</span></div>
+                        </div>
+
+                        <!-- Resting ECG -->
+                        <div class="field-group select-group" id="group-restecg">
+                            <label class="field-label">Resting ECG Result</label>
+                            <div class="field-wrap">
+                                <i class="ph ph-pulse field-icon"></i>
+                                <div class="custom-select" data-name="restecg" data-required="true">
+                                    <div class="select-trigger" tabindex="0">
+                                        <span class="select-value-text">Select…</span>
+                                        <i class="ph ph-caret-down select-caret"></i>
+                                    </div>
+                                    <ul class="select-options">
+                                        <li data-value="0">Normal</li>
+                                        <li data-value="1">ST-T Wave Abnormality</li>
+                                        <li data-value="2">LV Hypertrophy</li>
+                                    </ul>
+                                </div>
+                                <input type="hidden" id="restecg" name="restecg" required>
+                            </div>
+                            <div class="field-error"><i class="ph ph-warning-circle"></i><span>Required</span></div>
+                        </div>
+
+                        <!-- Max Heart Rate -->
+                        <div class="field-group" id="group-thalach">
+                            <label class="field-label" for="thalach">Max Heart Rate <span class="unit-hint">bpm</span></label>
+                            <div class="field-wrap">
+                                <i class="ph ph-trend-up field-icon"></i>
+                                <input type="number" id="thalach" name="thalach" class="field-input" placeholder="e.g. 150" required min="60" max="220">
+                                <span class="field-range">60 – 220</span>
+                            </div>
+                            <div class="field-error"><i class="ph ph-warning-circle"></i><span>Required</span></div>
+                        </div>
+
+                        <!-- Exercise Angina -->
+                        <div class="field-group select-group" id="group-exang">
+                            <label class="field-label">Exercise Induced Angina</label>
+                            <div class="field-wrap">
+                                <i class="ph ph-person-simple-run field-icon"></i>
+                                <div class="custom-select" data-name="exang" data-required="true">
+                                    <div class="select-trigger" tabindex="0">
+                                        <span class="select-value-text">Select…</span>
+                                        <i class="ph ph-caret-down select-caret"></i>
+                                    </div>
+                                    <ul class="select-options">
+                                        <li data-value="1">Yes</li>
+                                        <li data-value="0">No</li>
+                                    </ul>
+                                </div>
+                                <input type="hidden" id="exang" name="exang" required>
+                            </div>
+                            <div class="field-error"><i class="ph ph-warning-circle"></i><span>Required</span></div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- ── Section 3: Diagnostic Parameters ── -->
+                <section class="form-section">
+                    <div class="section-label">
+                        <div class="section-num">03</div>
+                        <span>Diagnostic Parameters</span>
+                        <div class="section-line"></div>
+                    </div>
+                    <div class="fields-grid">
+
+                        <!-- Oldpeak -->
+                        <div class="field-group" id="group-oldpeak">
+                            <label class="field-label" for="oldpeak">ST Depression <span class="unit-hint">oldpeak</span></label>
+                            <div class="field-wrap">
+                                <i class="ph ph-chart-line-down field-icon"></i>
+                                <input type="number" step="0.1" id="oldpeak" name="oldpeak" class="field-input" placeholder="e.g. 1.0" required min="0" max="10">
+                                <span class="field-range">0 – 10</span>
+                            </div>
+                            <div class="field-error"><i class="ph ph-warning-circle"></i><span>Required</span></div>
+                        </div>
+
+                        <!-- Slope -->
+                        <div class="field-group select-group" id="group-slope">
+                            <label class="field-label">Peak ST Slope</label>
+                            <div class="field-wrap">
+                                <i class="ph ph-chart-line-up field-icon"></i>
+                                <div class="custom-select" data-name="slope" data-required="true">
+                                    <div class="select-trigger" tabindex="0">
+                                        <span class="select-value-text">Select…</span>
+                                        <i class="ph ph-caret-down select-caret"></i>
+                                    </div>
+                                    <ul class="select-options">
+                                        <li data-value="0">Upsloping</li>
+                                        <li data-value="1">Flat</li>
+                                        <li data-value="2">Downsloping</li>
+                                    </ul>
+                                </div>
+                                <input type="hidden" id="slope" name="slope" required>
+                            </div>
+                            <div class="field-error"><i class="ph ph-warning-circle"></i><span>Required</span></div>
+                        </div>
+
+                        <!-- Major Vessels -->
+                        <div class="field-group select-group" id="group-ca">
+                            <label class="field-label">Major Vessels <i class="ph ph-info tip-icon" data-tip="Number of major vessels colored by fluoroscopy (0–4)"></i></label>
+                            <div class="field-wrap">
+                                <i class="ph ph-git-branch field-icon"></i>
+                                <div class="custom-select" data-name="ca" data-required="true">
+                                    <div class="select-trigger" tabindex="0">
+                                        <span class="select-value-text">Select…</span>
+                                        <i class="ph ph-caret-down select-caret"></i>
+                                    </div>
+                                    <ul class="select-options">
+                                        <li data-value="0">0 vessels</li>
+                                        <li data-value="1">1 vessel</li>
+                                        <li data-value="2">2 vessels</li>
+                                        <li data-value="3">3 vessels</li>
+                                        <li data-value="4">4 vessels</li>
+                                    </ul>
+                                </div>
+                                <input type="hidden" id="ca" name="ca" required>
+                            </div>
+                            <div class="field-error"><i class="ph ph-warning-circle"></i><span>Required</span></div>
+                        </div>
+
+                        <!-- Thalassemia -->
+                        <div class="field-group select-group" id="group-thal">
+                            <label class="field-label">Thalassemia</label>
+                            <div class="field-wrap">
+                                <i class="ph ph-dna field-icon"></i>
+                                <div class="custom-select" data-name="thal" data-required="true">
+                                    <div class="select-trigger" tabindex="0">
+                                        <span class="select-value-text">Select…</span>
+                                        <i class="ph ph-caret-down select-caret"></i>
+                                    </div>
+                                    <ul class="select-options">
+                                        <li data-value="0">Normal</li>
+                                        <li data-value="1">Fixed Defect</li>
+                                        <li data-value="2">Reversible Defect</li>
+                                        <li data-value="3">Other</li>
+                                    </ul>
+                                </div>
+                                <input type="hidden" id="thal" name="thal" required>
+                            </div>
+                            <div class="field-error"><i class="ph ph-warning-circle"></i><span>Required</span></div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- ── Submit ── -->
+                <div class="submit-zone">
+                    <button type="submit" id="predict-btn" class="predict-btn">
+                        <span class="btn-idle" id="btn-content">
+                            <i class="ph ph-heartbeat"></i>
+                            Analyze Risk
+                        </span>
+                        <span class="btn-loading hidden" id="btn-spinner">
+                            <svg class="spin-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2.5" fill="none" stroke-dasharray="40 20" stroke-linecap="round"/></svg>
+                            Analyzing…
+                        </span>
+                        <div class="btn-sheen"></div>
+                    </button>
+                    <p class="submit-note"><i class="ph ph-lock"></i> Data processed locally — not stored or transmitted</p>
+                </div>
+
+            </form>
+        </main>
+
+        <!-- ─── Footer ─── -->
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <span>&copy; 2026 CardioScan AI</span>
+                <span class="footer-dot">·</span>
+                <span>Heart Disease Prediction Interface</span>
+                <span class="footer-dot">·</span>
+                <span>For clinical research only</span>
+            </div>
+        </footer>
+
+    </div><!-- /page-wrapper -->
+
+    <!-- ═══ Result Modal ═══ -->
+    <div id="result-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+
+            <button id="modal-close-btn" class="modal-close" aria-label="Close">
+                <i class="ph ph-x"></i>
+            </button>
+
+            <!-- Animated ring gauge -->
+            <div class="result-gauge-wrap">
+                <svg class="result-gauge" viewBox="0 0 120 120">
+                    <defs>
+                        <linearGradient id="gaugeGradGood" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#00d4aa"/>
+                            <stop offset="100%" stop-color="#00b894"/>
+                        </linearGradient>
+                        <linearGradient id="gaugeGradWarn" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#f9ca24"/>
+                            <stop offset="100%" stop-color="#f0932b"/>
+                        </linearGradient>
+                        <linearGradient id="gaugeGradDanger" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#ff6b6b"/>
+                            <stop offset="100%" stop-color="#ee5a24"/>
+                        </linearGradient>
+                    </defs>
+                    <circle class="g-track" cx="60" cy="60" r="52"/>
+                    <circle id="gauge-fill" class="g-fill" cx="60" cy="60" r="52"/>
+                </svg>
+                <div id="gauge-icon" class="gauge-center-icon">
+                    <i class="ph ph-heartbeat"></i>
+                </div>
+            </div>
+
+            <div id="modal-risk-badge" class="result-badge hidden">
+                <span class="badge-dot"></span>
+                <span id="modal-risk-text">LOW RISK</span>
+            </div>
+
+            <h2 id="modal-title" class="modal-heading">Assessment Complete</h2>
+            <p id="modal-message" class="modal-body">Your results will appear here.</p>
+
+            <div class="modal-footer-actions">
+                <button id="modal-new-btn" class="modal-reset-btn">
+                    <i class="ph ph-arrow-counter-clockwise"></i>
+                    New Assessment
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Tooltip -->
+    <div id="global-tooltip" class="g-tooltip hidden"></div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

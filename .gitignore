@@ -1,0 +1,8 @@
+data/
+models/
+__pycache__/
+*.pyc
+*.pkl
+*.h5
+hdp/
+notebooks/

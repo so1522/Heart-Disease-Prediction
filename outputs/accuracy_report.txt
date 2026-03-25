@@ -1,0 +1,29 @@
+Model Evaluation Report
+==================================================
+
+[Logistic Regression]
+Accuracy : 0.7705
+Precision: 0.7436
+Recall   : 0.8788
+F1 Score : 0.8056
+
+[Random Forest]
+Accuracy : 0.8033
+Precision: 0.7561
+Recall   : 0.9394
+F1 Score : 0.8378
+
+[Decision Tree]
+Accuracy : 0.7541
+Precision: 0.7368
+Recall   : 0.8485
+F1 Score : 0.7887
+
+[Naive Bayes]
+Accuracy : 0.7049
+Precision: 0.7027
+Recall   : 0.7879
+F1 Score : 0.7429
+
+==================================================
+Best Model: Random Forest with Accuracy 0.8033
